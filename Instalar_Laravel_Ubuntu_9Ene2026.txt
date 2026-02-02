@@ -1,0 +1,116 @@
+INSTALLAR LARAVEL EN UBUNTU 22.04
+
+sudo apt-get update -y
+
+-- INSTALAR SERVIDOR APACHE2
+sudo apt install apache2
+sudo systemctl enable apache2
+sudo systemctl start apache2
+sudo systemctl status apache2
+
+-- INSTALAR PHP
+sudo apt-get install php8.1 php8.1-cli php8.1-common php8.1-imap php8.1-redis php8.1-snmp php8.1-xml php8.1-zip php8.1-mbstring php8.1-curl
+sudo apt install curl php-mbstring git unzip libapache2-mod-php8.1 nano
+
+-- INSTALACION DE COMPOSER
+##sudo curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
+sudo apt install composer
+
+--PARA VERIFICAR LA INSTALACION DE COMPOSER
+sudo composer
+yes
+
+-- INSTALAR LARAVEL EN UBUNTU
+cd /var/www/html/
+sudo composer create-project laravel/laravel "proyprueba"
+cd proyprueba/
+sudo chown -R www-data:www-data .
+sudo chmod -R 775 storage/
+
+cd /etc/apache2/sites-available/
+sudo nano laravel.conf
+
+<VirtualHost *:80>
+   ServerName @localhost
+   DocumentRoot /var/www/html/proyprueba/public
+   <Directory /var/www/html/proyprueba>
+       AllowOverride All
+   </Directory>
+   ErrorLog ${APACHE_LOG_DIR}/error.log
+   CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>
+
+sudo a2ensite laravel.conf
+sudo apachectl -t
+sudo systemctl reload apache2
+
+-- INSTALAR NODE.JS Y NPM
+
+sudo curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash - 
+sudo apt install -y nodejs
+## sudo apt install -y nodejs npm
+node -v
+npm -v
+
+
+sudo composer require jeroennoten/laravel-adminlte
+##sudo php artisan adminlte:install
+
+
+
+
+-- INSTALAR MYSQL SERVER
+
+sudo apt-get update
+sudo apt-cache search mysql-server
+sudo apt install mysql-server-8.0
+
+sudo mysql
+ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '5';
+GRANT ALL PRIVILEGES ON *.* TO 'root'@'localhost';
+FLUSH PRIVILEGES;    
+exit
+
+sudo systemctl start mysql.service
+sudo mysql_secure_installation   (TODO NO)
+sudo systemctl is-enabled mysql.service
+sudo mysql -u root -p
+
+
+-- INSTALAR PHP-MYADMIN
+#sudo phpenmod mbstring
+
+cd felro/
+wget https://www.phpmyadmin.net/downloads/phpMyAdmin-latest-all-languages.tar.gz
+sudo tar -xzf phpMyAdmin-latest-all-languages.tar.gz
+sudo mv phpMyAdmin-5.2.3-all-languages /var/www/html/phpmyadmin
+sudo systemctl restart apache2 
+
+
+-- CONFIGURACION AUTENTIFICACION
+
+sudo nano .env
+	DB_CONNECTION=mysql
+	DB_HOST=127.0.0.1
+	DB_PORT=3306
+	DB_DATABASE=proyprueba
+	DB_USERNAME=root
+	DB_PASSWORD=55143976
+
+sudo php artisan adminlte:install
+sudo composer require laravel/ui
+sudo php artisan ui bootstrap --auth
+sudo php artisan adminlte:install --only=auth_views
+
+sudo nano config/database.php
+       'engine' => 'InnoDB',
+
+sudo php artisan migrate:fresh
+
+
+sudo apt install nodejs
+sudo apt install npm
+sudo nodejs -v
+sudo npm -v
+sudo npm install
+sudo npm run dev
